@@ -220,8 +220,8 @@ class FileCard(tk.Frame):
             img.close()
             lbl = tk.Label(thumb_frame, image=self._photo, bg=BG_SURFACE)
         except Exception:
-            # Fallback icon (e.g. rawpy not installed yet)
-            lbl = tk.Label(thumb_frame, text="📷" if is_raw(path) else "🖼",
+            # Fallback icon (e.g. rawpy or pillow-heif not installed yet)
+            lbl = tk.Label(thumb_frame, text="📷" if (is_raw(path) or path.suffix.lower() in (".heic", ".heif")) else "🖼",
                            font=(FONT_FAMILY, 24), fg=TEXT_MUTED, bg=BG_SURFACE)
         lbl.place(relx=0.5, rely=0.5, anchor="center")
 
@@ -258,13 +258,17 @@ class FileCard(tk.Frame):
         )
         self._size_lbl.pack(fill="x")
 
-        # Format badge (RAW files get a special label)
-        if is_raw(path):
+        # Format badge (RAW / HEIF files get a special label)
+        suffix = path.suffix.lower()
+        if is_raw(path) or suffix in (".heic", ".heif"):
+            is_heic = suffix in (".heic", ".heif")
+            badge_text = f"HEIF  {path.suffix.upper()}" if is_heic else f"RAW  {path.suffix.upper()}"
+            badge_color = ACCENT_SECONDARY if is_heic else ACCENT_WARNING
             raw_badge = tk.Label(
                 info,
-                text=f"RAW  {path.suffix.upper()}",
+                text=badge_text,
                 font=FONT_SMALL,
-                fg=ACCENT_WARNING,
+                fg=badge_color,
                 bg=BG_SURFACE,
                 anchor="w",
             )

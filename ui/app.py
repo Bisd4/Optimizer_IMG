@@ -96,7 +96,7 @@ class WebPConverterApp(tk.Tk):
 
         # Badge
         badge = tk.Label(
-            header, text="PNG · JPG · JPEG · TIF · BMP · CR2 · NEF · ARW · RAF · ORF · RW2 · DNG → WebP",
+            header, text="PNG · JPG · JPEG · HEIC · HEIF · TIF · BMP · CR2 · NEF · ARW · RAF · ORF · RW2 · DNG → WebP",
             font=FONT_SMALL, fg=ACCENT_SECONDARY,
             bg=BG_SURFACE, padx=PAD_SM, pady=PAD_XS,
         )
@@ -258,7 +258,7 @@ class WebPConverterApp(tk.Tk):
                  fg=ACCENT_PRIMARY, bg=BG_SURFACE).pack()
         tk.Label(inner, text="Arrastra imágenes aquí o haz clic para seleccionar",
                  font=FONT_LABEL_BOLD, fg=TEXT_PRIMARY, bg=BG_SURFACE).pack(pady=(PAD_XS, 0))
-        tk.Label(inner, text="Soporta PNG, JPG, JPEG, TIF, BMP, RAW (CR2, NEF, ARW…) y más — selección múltiple",
+        tk.Label(inner, text="Soporta PNG, JPG, JPEG, HEIC, HEIF, TIF, BMP, RAW (CR2, NEF, ARW…) y más — selección múltiple",
                  font=FONT_SMALL, fg=TEXT_MUTED, bg=BG_SURFACE).pack(pady=(PAD_XS, PAD_SM))
 
         btn_row = tk.Frame(inner, bg=BG_SURFACE)
@@ -357,7 +357,7 @@ class WebPConverterApp(tk.Tk):
             else:
                 messagebox.showinfo(
                     "Sin imágenes",
-                    "La carpeta seleccionada no contiene imágenes PNG, JPG o JPEG.",
+                    "La carpeta seleccionada no contiene imágenes soportadas (PNG, JPG, HEIC, RAW, etc.).",
                 )
 
     def _pick_output_dir(self):

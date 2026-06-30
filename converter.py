@@ -24,6 +24,13 @@ try:
 except ImportError:
     _RAWPY_AVAILABLE = False
 
+try:
+    from pillow_heif import register_heif_opener
+    register_heif_opener()
+    _HEIF_AVAILABLE = True
+except ImportError:
+    _HEIF_AVAILABLE = False
+
 
 # ── Supported formats ─────────────────────────────────────────────────────────
 
@@ -98,6 +105,7 @@ def open_as_pillow_image(source: Path) -> Image.Image:
     Open any supported image and return a PIL Image in RGB/RGBA mode.
     Uses rawpy for camera RAW files, Pillow for everything else.
     """
+    suffix = source.suffix.lower()
     if is_raw(source):
         if not _RAWPY_AVAILABLE:
             raise RuntimeError(
@@ -111,6 +119,15 @@ def open_as_pillow_image(source: Path) -> Image.Image:
                 output_bps=8,
             )
         return Image.fromarray(rgb, mode="RGB")
+    elif suffix in (".heic", ".heif"):
+        if not _HEIF_AVAILABLE:
+            raise RuntimeError(
+                "pillow-heif no está instalado. Ejecuta: pip install pillow-heif"
+            )
+        img = Image.open(source)
+        if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):
+            return img.convert("RGBA")
+        return img.convert("RGB")
     else:
         img = Image.open(source)
         if img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info):

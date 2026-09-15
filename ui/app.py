@@ -85,7 +85,7 @@ class WebPConverterApp(tk.Tk):
         left_h.pack(side="left", padx=PAD_XL, pady=PAD_MD)
 
         tk.Label(
-            left_h, text="⚡Optimizer IMG",
+            left_h, text="⚡Pesadilla Optimizer",
             font=FONT_TITLE, fg=TEXT_PRIMARY, bg=BG_SECONDARY,
         ).pack(side="left", padx=(0, PAD_SM))
 

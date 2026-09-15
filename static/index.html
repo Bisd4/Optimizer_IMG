@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesadilla Optimizer — Optimizador de Imágenes WebP</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-brand">
+                <div class="brand-title">
+                    <span class="icon-bolt">⚡</span>
+                    <h1>Pesadilla Optimizer</h1>
+                </div>
+                <span class="brand-author">v.1.0.6</span>
+            </div>
+            <div class="format-badge">
+                PNG · JPG · JPEG · HEIC · HEIF · TIF · BMP · CR2 · NEF · ARW · RAF · DNG → <strong>WebP</strong>
+            </div>
+        </header>
+
+        <!-- Step 1: Upload Files or Folder -->
+        <section class="upload-section">
+            <div class="drop-zone glass-card" id="drop-zone">
+                <input type="file" id="file-input" multiple
+                    accept="image/*,.heic,.heif,.cr2,.cr3,.nef,.arw,.raf,.dng,.raw,.tif,.tiff,.bmp"
+                    class="file-input-hidden">
+                <input type="file" id="folder-input" webkitdirectory directory multiple class="file-input-hidden">
+
+                <div class="drop-content">
+                    <div class="upload-icon-wrapper">
+                        <svg class="upload-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                    </div>
+                    <h3>Paso 1: Selecciona o arrastra tus imágenes o carpetas</h3>
+                    <p>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-select-files">📁 Seleccionar
+                            Archivos</button>
+                        <button type="button" class="btn btn-secondary btn-sm" id="btn-select-folder">📂 Seleccionar
+                            Carpeta</button>
+                    </p>
+                    <span class="supported-formats">Soporta PNG, JPG, HEIC, TIFF, BMP y RAW de cámaras
+                        profesionales</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Step 2 & 3: Staged Queue & Settings (Hidden until files uploaded) -->
+        <div id="staged-section" class="staged-section hidden">
+            <!-- Staged Queue Header -->
+            <div class="staged-header">
+                <h2>📋 Imágenes cargadas (<span id="staged-count">0</span>)</h2>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-staged">Limpiar lista</button>
+            </div>
+
+            <!-- Staged Thumbnails Preview Bar -->
+            <div class="staged-preview-grid" id="staged-preview-grid">
+                <!-- Dynamically populated staged items -->
+            </div>
+
+            <!-- Step 2: Settings Panel -->
+            <section class="settings-panel glass-card">
+                <h2 class="section-title">⚙️ Paso 2: Ajustes de Compresión</h2>
+
+                <div class="settings-grid">
+                    <!-- Quality Slider with Traffic Light -->
+                    <div class="setting-group">
+                        <div class="setting-header">
+                            <label for="quality-range">Calidad de salida WebP:</label>
+                            <div class="traffic-badge-wrapper">
+                                <span class="traffic-light-dot" id="traffic-dot"></span>
+                                <span id="quality-val" class="badge-value traffic-green-bg">80%</span>
+                            </div>
+                        </div>
+                        <input type="range" id="quality-range" min="1" max="100" value="80" class="custom-slider">
+
+                        <!-- Traffic Light Impact Indicator -->
+                        <div class="traffic-indicator-box" id="traffic-box">
+                            <span class="traffic-title" id="traffic-title">🟢 Balance Óptimo (Recomendado)</span>
+                            <p id="quality-hint" class="quality-hint">Excelente relación peso/calidad para la mayoría de
+                                sitios web, tiendas y portafolios.</p>
+                        </div>
+                    </div>
+
+                    <!-- Size Limit Preset Dropdown -->
+                    <div class="setting-group">
+                        <label for="size-preset">Límite máximo por archivo:</label>
+                        <select id="size-preset" class="custom-select">
+                            <option value="< 300 KB">&lt; 300 KB (Ultra ligero)</option>
+                            <option value="< 500 KB">&lt; 500 KB (Web estándar)</option>
+                            <option value="< 1 MB" selected>&lt; 1 MB (Recomendado)</option>
+                            <option value="< 2 MB">&lt; 2 MB (Alta resolución)</option>
+                            <option value="Sin límite">Sin límite (Calidad fija)</option>
+                        </select>
+                        <p class="preset-hint">Si el archivo supera este límite, la aplicación ajustará inteligentemente
+                            la calidad y resolución.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3: Action Button -->
+                <div class="process-action-wrapper">
+                    <button type="button" class="btn btn-primary btn-large" id="btn-process-all">
+                        ⚡ Procesar Imágenes
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Progress Container -->
+        <div class="progress-card glass-card hidden" id="progress-card">
+            <div class="progress-header">
+                <span id="progress-status">Optimizando imágenes en el servidor...</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- Step 4 & 5: Results Section -->
+        <section class="results-section hidden" id="results-section">
+            <!-- Global Stats Bar -->
+            <div class="stats-grid">
+                <div class="stat-card glass-card">
+                    <span class="stat-label">Imágenes procesadas</span>
+                    <span class="stat-value" id="stat-total">0</span>
+                </div>
+                <div class="stat-card glass-card">
+                    <span class="stat-label">Tamaño Original</span>
+                    <span class="stat-value" id="stat-orig">0 MB</span>
+                </div>
+                <div class="stat-card glass-card">
+                    <span class="stat-label">Tamaño Convertido</span>
+                    <span class="stat-value" id="stat-conv">0 MB</span>
+                </div>
+                <div class="stat-card glass-card highlight-stat">
+                    <span class="stat-label">Ahorro de Espacio</span>
+                    <span class="stat-value success-text" id="stat-savings">0%</span>
+                </div>
+            </div>
+
+            <!-- Actions Header -->
+            <div class="results-header">
+                <h2>🎉 Imágenes Optimizadas Listas para Descargar</h2>
+                <div class="results-actions">
+                    <a id="btn-download-zip" class="btn btn-primary btn-icon" href="#">
+                        <svg class="btn-svg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Descargar Todo en ZIP
+                    </a>
+                </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div class="cards-grid" id="cards-grid">
+                <!-- Dynamically populated via JS -->
+            </div>
+        </section>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+
+</html>

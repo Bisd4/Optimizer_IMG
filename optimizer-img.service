@@ -1,0 +1,14 @@
+[Unit]
+Description=Optimizer IMG Web App Service
+After=network.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/Optimizer_IMG
+ExecStart=/opt/Optimizer_IMG/venv/bin/python main.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

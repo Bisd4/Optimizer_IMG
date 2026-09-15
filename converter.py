@@ -135,12 +135,11 @@ def open_as_pillow_image(source: Path) -> Image.Image:
         return img.convert("RGB")
 
 
-def _encode_webp(img: Image.Image, quality: int) -> bytes:
+def _encode_webp(img: Image.Image, quality: int, method: int = 4) -> bytes:
     """Encode a PIL image to WebP bytes in memory (no disk I/O)."""
     buf = io.BytesIO()
-    # method=4 is the sweet spot: ~3-4x faster than method=6 with negligible
-    # quality/size difference for web delivery.
-    img.save(buf, format="WEBP", quality=quality, method=4, lossless=False)
+    # method=0 is ultra fast for estimations, method=4 for final delivery
+    img.save(buf, format="WEBP", quality=quality, method=method, lossless=False)
     return buf.getvalue()
 
 
@@ -151,26 +150,23 @@ def _binary_search_quality(
 ) -> Tuple[int, bytes]:
     """
     Binary-search for the highest WebP quality whose encoded size ≤ target_bytes.
-
-    Returns (quality_used, encoded_bytes).
-    If even _MIN_QUALITY exceeds the target, returns (_MIN_QUALITY, encoded_bytes)
-    so the caller can decide to scale the resolution instead.
+    Uses method=0 during search for 10x-20x faster processing, then encodes at method=4.
     """
     lo, hi = _MIN_QUALITY, quality_start
     best_q = _MIN_QUALITY
-    best_data = _encode_webp(img, _MIN_QUALITY)
 
+    # Fast estimation using method=0 (0-20ms per step)
     while lo <= hi:
         mid = (lo + hi) // 2
-        data = _encode_webp(img, mid)
+        data = _encode_webp(img, mid, method=0)
         if len(data) <= target_bytes:
-            # Fits → try a higher quality
-            best_q, best_data = mid, data
+            best_q = mid
             lo = mid + 1
         else:
-            # Too big → lower quality
             hi = mid - 1
 
+    # Single final high-quality encode with method=4
+    best_data = _encode_webp(img, best_q, method=4)
     return best_q, best_data
 
 
@@ -278,11 +274,17 @@ def convert_image(
 
         img = open_as_pillow_image(source)
         result.original_dimensions = (img.width, img.height)
+        was_resized = False
+
+        # Pre-scale gigantic images (> 4K UHD 3840px) if a size target is set
+        if max_size_bytes is not None and max(img.width, img.height) > 3840:
+            scale_factor = 3840.0 / float(max(img.width, img.height))
+            img = _scale_image(img, scale_factor)
+            was_resized = True
 
         # ── Step 1: encode at requested quality ───────────────────────────────
         data = _encode_webp(img, quality)
         used_quality = quality
-        was_resized = False
 
         if max_size_bytes is not None and len(data) > max_size_bytes:
 
